@@ -4,6 +4,7 @@ import 'package:blood_sync/core/widgets/custom_text_field.dart';
 import 'package:blood_sync/core/widgets/location_picker_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../core/constants/app_colors.dart';
@@ -29,7 +30,7 @@ class _SignupHospitalState extends State<SignupHospital> {
   final TextEditingController _confirmPasswordController = TextEditingController();
 
   String? _selectedAddress;
-  GeoPoint? _selectedLocation;
+  LatLng? _selectedLocation;
 
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
@@ -133,8 +134,11 @@ class _SignupHospitalState extends State<SignupHospital> {
     final authProvider = context.watch<AuthProvider>();
 
     return Scaffold(
+      
       backgroundColor: AppColors.hospitalBackground,
       appBar: AppBar(
+        automaticallyImplyLeading: false,
+        centerTitle: true,
         backgroundColor: AppColors.hospitalBackground,
         elevation: 0,
         iconTheme: const IconThemeData(color: AppColors.hospitalPrimary),
@@ -153,7 +157,7 @@ class _SignupHospitalState extends State<SignupHospital> {
           child: Form(
             key: _formKey,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 const CustomHeader(
                   icon: Icons.local_hospital_outlined,
@@ -211,18 +215,19 @@ class _SignupHospitalState extends State<SignupHospital> {
                 SizedBox(height: 16.h),
 
                 // ---------- Location (Google Maps) — hospital ke liye required ----------
-                LocationPickerField(
-                  label: "Hospital Location",
-                  selectedAddress: _selectedAddress,
-                  primaryColor: AppColors.hospitalPrimary,
-                  secondaryColor: AppColors.hospitalSecondary,
-                  onLocationPicked: (address, point) {
-                    setState(() {
-                      _selectedAddress = address;
-                      _selectedLocation = point;
-                    });
-                  },
-                ),
+               // Koi change nahi widget tree me — LocationPickerField same hi call hota hai:
+LocationPickerField(
+  label: "Hospital Location",
+  isRequired: true,   // hospital ke liye required
+  primaryColor: AppColors.hospitalPrimary,
+  secondaryColor: AppColors.hospitalSecondary,
+  onLocationPicked: (address, point) {
+    setState(() {
+      _selectedAddress = address;
+      _selectedLocation = point;
+    });
+  },
+),
                 SizedBox(height: 16.h),
 
                 CustomTextField(
@@ -301,7 +306,7 @@ class _SignupHospitalState extends State<SignupHospital> {
 
                 Center(
                   child: TextButton(
-                    onPressed: () => Navigator.pop(context),
+                    onPressed: () =>Navigator.pushReplacementNamed(context,'/LoginScreen'),
                     child: Text(
                       "Already have an account? Login",
                       style: TextStyle(

@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
@@ -14,7 +15,7 @@ class AuthService {
     required String bloodGroup,
     DateTime? lastDonationDate,
     String? address,
-    GeoPoint? location,
+    LatLng? location,
   }) async {
     final credential = await _auth.createUserWithEmailAndPassword(
       email: email,
@@ -57,7 +58,7 @@ class AuthService {
     String? bloodGroup,
     String? medicalCondition,
     String? address,
-    GeoPoint? location,
+    LatLng? location,
   }) async {
     final credential = await _auth.createUserWithEmailAndPassword(
       email: email,
@@ -93,7 +94,7 @@ class AuthService {
     required String password,
     required String registrationNumber,
     String? address,
-    GeoPoint? location,
+    LatLng? location,
   }) async {
     final credential = await _auth.createUserWithEmailAndPassword(
       email: email,
@@ -122,7 +123,7 @@ class AuthService {
     return uid;
   }
 
-  // ---------------- LOGIN ----------------
+
   Future<Map<String, dynamic>> login(
     String email,
     String password,

@@ -5,12 +5,12 @@ import 'package:blood_sync/core/widgets/custom_text_field.dart';
 import 'package:blood_sync/core/widgets/location_picker_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
 import '../../providers/auth_provider.dart';
-
 
 class SignupDonor extends StatefulWidget {
   const SignupDonor({super.key});
@@ -26,19 +26,27 @@ class _SignupDonorState extends State<SignupDonor> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  final TextEditingController _confirmPasswordController = TextEditingController();
+  final TextEditingController _confirmPasswordController =
+      TextEditingController();
 
   String? _selectedBloodGroup;
   DateTime? _lastDonationDate;
   String? _selectedAddress;
-  GeoPoint? _selectedLocation;
+  LatLng? _selectedLocation;
 
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
   bool _agreedToTerms = false;
 
   final List<String> _bloodGroups = [
-    "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"
+    "A+",
+    "A-",
+    "B+",
+    "B-",
+    "AB+",
+    "AB-",
+    "O+",
+    "O-",
   ];
 
   @override
@@ -148,8 +156,10 @@ class _SignupDonorState extends State<SignupDonor> {
     return Scaffold(
       backgroundColor: AppColors.donorBackground,
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         backgroundColor: AppColors.donorBackground,
         elevation: 0,
+        centerTitle: true,
         iconTheme: const IconThemeData(color: AppColors.donorPrimary),
         title: Text(
           "Donor Sign Up",
@@ -166,7 +176,7 @@ class _SignupDonorState extends State<SignupDonor> {
           child: Form(
             key: _formKey,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 const CustomHeader(
                   icon: Icons.bloodtype_outlined,
@@ -225,10 +235,14 @@ class _SignupDonorState extends State<SignupDonor> {
 
                 // ---------- Last Donation Date (optional) ----------
                 Padding(
-                  padding: EdgeInsets.only(bottom: 6.h),
+                  padding: EdgeInsets.only(bottom: 6.h, right: 150.w),
                   child: Text(
                     "Last Donation Date (Optional)",
-                    style: TextStyle(fontSize: 13.5.sp, fontWeight: FontWeight.w600, color: AppColors.black),
+                    style: TextStyle(
+                      fontSize: 13.5.sp,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.black,
+                    ),
                   ),
                 ),
                 InkWell(
@@ -236,7 +250,10 @@ class _SignupDonorState extends State<SignupDonor> {
                   borderRadius: BorderRadius.circular(12.r),
                   child: Container(
                     width: double.infinity,
-                    padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 16.w,
+                      vertical: 14.h,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.white,
                       borderRadius: BorderRadius.circular(12.r),
@@ -244,7 +261,11 @@ class _SignupDonorState extends State<SignupDonor> {
                     ),
                     child: Row(
                       children: [
-                        Icon(Icons.calendar_today_outlined, color: AppColors.donorPrimary, size: 20.sp),
+                        Icon(
+                          Icons.calendar_today_outlined,
+                          color: AppColors.donorPrimary,
+                          size: 20.sp,
+                        ),
                         SizedBox(width: 10.w),
                         Text(
                           _lastDonationDate == null
@@ -252,7 +273,9 @@ class _SignupDonorState extends State<SignupDonor> {
                               : "${_lastDonationDate!.day}/${_lastDonationDate!.month}/${_lastDonationDate!.year}",
                           style: TextStyle(
                             fontSize: 13.5.sp,
-                            color: _lastDonationDate == null ? AppColors.grey : AppColors.black,
+                            color: _lastDonationDate == null
+                                ? AppColors.grey
+                                : AppColors.black,
                           ),
                         ),
                       ],
@@ -262,11 +285,12 @@ class _SignupDonorState extends State<SignupDonor> {
                 SizedBox(height: 16.h),
 
                 // ---------- Location (Google Maps) ----------
+                // Koi change nahi widget tree me — LocationPickerField same hi call hota hai:
                 LocationPickerField(
-                  label: "Your Location",
-                  selectedAddress: _selectedAddress,
-                  primaryColor: AppColors.donorPrimary,
-                  secondaryColor: AppColors.donorSecondary,
+                  label: "Hospital Location",
+                  isRequired: true, // hospital ke liye required
+                  primaryColor: AppColors.hospitalPrimary,
+                  secondaryColor: AppColors.hospitalSecondary,
                   onLocationPicked: (address, point) {
                     setState(() {
                       _selectedAddress = address;
@@ -287,10 +311,13 @@ class _SignupDonorState extends State<SignupDonor> {
                   secondaryColor: AppColors.donorSecondary,
                   suffixIcon: IconButton(
                     icon: Icon(
-                      _obscurePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                      _obscurePassword
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined,
                       color: AppColors.grey,
                     ),
-                    onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                    onPressed: () =>
+                        setState(() => _obscurePassword = !_obscurePassword),
                   ),
                 ),
                 SizedBox(height: 16.h),
@@ -306,10 +333,14 @@ class _SignupDonorState extends State<SignupDonor> {
                   secondaryColor: AppColors.donorSecondary,
                   suffixIcon: IconButton(
                     icon: Icon(
-                      _obscureConfirmPassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                      _obscureConfirmPassword
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined,
                       color: AppColors.grey,
                     ),
-                    onPressed: () => setState(() => _obscureConfirmPassword = !_obscureConfirmPassword),
+                    onPressed: () => setState(
+                      () => _obscureConfirmPassword = !_obscureConfirmPassword,
+                    ),
                   ),
                 ),
                 SizedBox(height: 20.h),
@@ -322,14 +353,18 @@ class _SignupDonorState extends State<SignupDonor> {
                       child: Checkbox(
                         value: _agreedToTerms,
                         activeColor: AppColors.donorPrimary,
-                        onChanged: (val) => setState(() => _agreedToTerms = val ?? false),
+                        onChanged: (val) =>
+                            setState(() => _agreedToTerms = val ?? false),
                       ),
                     ),
                     SizedBox(width: 8.w),
                     Expanded(
                       child: Text(
                         "I agree to the Terms & Privacy Policy",
-                        style: TextStyle(fontSize: 12.5.sp, color: AppColors.black),
+                        style: TextStyle(
+                          fontSize: 12.5.sp,
+                          color: AppColors.black,
+                        ),
                       ),
                     ),
                   ],
@@ -346,7 +381,8 @@ class _SignupDonorState extends State<SignupDonor> {
 
                 Center(
                   child: TextButton(
-                    onPressed: () => Navigator.pop(context),
+                    onPressed: () =>
+                        Navigator.pushReplacementNamed(context, '/LoginScreen'),
                     child: Text(
                       "Already have an account? Login",
                       style: TextStyle(

@@ -2,10 +2,12 @@ import 'package:blood_sync/core/widgets/custom_button.dart';
 import 'package:blood_sync/core/widgets/custom_dropdown_field.dart';
 import 'package:blood_sync/core/widgets/custom_header.dart';
 import 'package:blood_sync/core/widgets/custom_text_field.dart';
+import 'package:blood_sync/core/widgets/location_picker_field.dart';
 import 'package:blood_sync/providers/auth_provider.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
@@ -30,7 +32,7 @@ class _SignupPatientState extends State<SignupPatient> {
   final TextEditingController _confirmPasswordController = TextEditingController();
 
   String? _selectedAddress;
-GeoPoint? _selectedLocation;
+LatLng? _selectedLocation;
   String? _selectedBloodGroup;
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
@@ -115,7 +117,7 @@ GeoPoint? _selectedLocation;
         backgroundColor: AppColors.success,
       ),
     );
-    Navigator.pop(context);
+    
   } catch (e) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -130,8 +132,10 @@ GeoPoint? _selectedLocation;
     return Scaffold(
       backgroundColor: AppColors.patientBackground,
       appBar: AppBar(
+        centerTitle: true,
         backgroundColor: AppColors.patientBackground,
         elevation: 0,
+        automaticallyImplyLeading: false,
         iconTheme: const IconThemeData(color: AppColors.patientPrimary),
         title: Text(
           "Patient Sign Up",
@@ -148,7 +152,7 @@ GeoPoint? _selectedLocation;
           child: Form(
             key: _formKey,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 const CustomHeader(
                   icon: Icons.personal_injury_outlined,
@@ -216,20 +220,18 @@ GeoPoint? _selectedLocation;
                 ),
                 SizedBox(height: 16.h),
 
-                CustomTextField(
-                  controller: _addressController,
-                  label: "Address (Optional)",
-                  hint: "Enter your address",
-                  icon: Icons.location_on_outlined,
-                  primaryColor: AppColors.patientPrimary,
-                  secondaryColor: AppColors.patientSecondary,
-                  suffixIcon: IconButton(
-                    icon: const Icon(Icons.my_location, color: AppColors.patientPrimary),
-                    onPressed: () {
-                      // TODO: Open Google Maps picker (map_screen.dart) once built
-                    },
-                  ),
-                ),
+         
+LocationPickerField(
+  label: "Address", 
+  primaryColor: AppColors.hospitalPrimary,
+  secondaryColor: AppColors.hospitalSecondary,
+  onLocationPicked: (address, point) {
+    setState(() {
+      _selectedAddress = address;
+      _selectedLocation = point;
+    });
+  },
+),
                 SizedBox(height: 16.h),
 
                 CustomTextField(
@@ -302,7 +304,7 @@ GeoPoint? _selectedLocation;
 
                 Center(
                   child: TextButton(
-                    onPressed: () => Navigator.pop(context),
+                    onPressed: () => Navigator.pushReplacementNamed(context,'/LoginScreen'),
                     child: Text(
                       "Already have an account? Login",
                       style: TextStyle(

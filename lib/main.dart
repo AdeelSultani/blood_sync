@@ -5,6 +5,7 @@ import 'package:blood_sync/auth/signup_patient.dart';
 import 'package:blood_sync/auth/signup_role_screen.dart';
 import 'package:blood_sync/firebase_options.dart';
 import 'package:blood_sync/providers/auth_provider.dart';
+import 'package:blood_sync/views/patients/patient_dashboard.dart';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
@@ -46,15 +47,16 @@ class MyApp extends StatelessWidget {
           initialRoute: '/LoginScreen',
 
           routes: {
-            "/LoginScreen": (context) => LoginScreen(),
+            "/LoginScreen": (context) =>const LoginScreen(),
 
-            '/signupPatient': (context) => SignupPatient(),
+            '/signupPatient': (context) =>const  SignupPatient(),
+            '/Patientdashboard': (context) =>const  PatientDashboard(),
 
-            '/signupHospital': (context) => SignupHospital(),
+            '/signupHospital': (context) =>const SignupHospital(),
 
-            '/signupDonor': (context) => SignupDonor(),
+            '/signupDonor': (context) =>const SignupDonor(),
 
-            '/signupRole': (context) => SignupRoleScreen(),
+            '/signupRole': (context) =>const SignupRoleScreen(),
           },
         );
       },

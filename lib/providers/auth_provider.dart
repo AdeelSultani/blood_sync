@@ -1,29 +1,51 @@
 import 'package:blood_sync/firebase_services/auth_services.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 class AuthProvider extends ChangeNotifier {
   final AuthService services = AuthService();
-
+  
   bool loading = false;
+    Map<String, dynamic>? _userData;
 
-  // ================= LOGIN =================
+  Map<String, dynamic>? get userData => _userData;
 
-  Future<void> login(String email, String password, String role) async {
+ Future<void> login(
+    String email,
+    String password,
+    String role,
+  ) async {
+
     loading = true;
     notifyListeners();
 
     try {
-      await services.login(email, password, role);
+
+      final data = await services.login(
+        email,
+        password,
+        role,
+      );
+
+    
+      _userData = data;
+
+      notifyListeners();
+
     } catch (e) {
+
       rethrow;
+
     } finally {
+
       loading = false;
       notifyListeners();
+
     }
   }
 
-  // ================= SIGNUP DONOR =================
+
+
 
   Future<void> signupDonor({
     required String name,
@@ -33,7 +55,7 @@ class AuthProvider extends ChangeNotifier {
     required String bloodGroup,
     DateTime? lastDonationDate,
     String? address,
-    GeoPoint? location,
+    LatLng? location,
   }) async {
     loading = true;
     notifyListeners();
@@ -57,8 +79,6 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  // ================= SIGNUP PATIENT =================
-
   Future<void> signupPatient({
     required String name,
     required String email,
@@ -67,7 +87,7 @@ class AuthProvider extends ChangeNotifier {
     String? bloodGroup,
     String? medicalCondition,
     String? address,
-    GeoPoint? location,
+    LatLng? location,
   }) async {
     loading = true;
     notifyListeners();
@@ -91,8 +111,6 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  // ================= SIGNUP HOSPITAL =================
-
   Future<void> signupHospital({
     required String hospitalName,
     required String email,
@@ -100,7 +118,7 @@ class AuthProvider extends ChangeNotifier {
     required String password,
     required String registrationNumber,
     String? address,
-    GeoPoint? location,
+    LatLng? location,
   }) async {
     loading = true;
     notifyListeners();
@@ -123,8 +141,6 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  // ================= LOGOUT =================
-
   Future<void> logout() async {
     loading = true;
     notifyListeners();
@@ -138,8 +154,6 @@ class AuthProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
-
-  // ================= CURRENT USER =================
 
   get currentUser => services.currentUser;
 }

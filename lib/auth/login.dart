@@ -117,27 +117,22 @@ class _LoginScreenState extends State<LoginScreen> {
 
               CustomButton(
                 label: AppStrings.login,
-
                 isLoading: authProvider.loading,
-
                 onPressed: () async {
                   if (emailController.text.isEmpty ||
                       passwordController.text.isEmpty) {
                     showMessage("Please enter email and password");
-
                     return;
                   }
 
                   try {
                     await authProvider.login(
                       emailController.text.trim(),
-
                       passwordController.text.trim(),
-
                       selectedRole,
                     );
-
                     showMessage("Login Successful");
+                    Navigator.pushReplacementNamed(context, "/Patientdashboard");
                   } catch (e) {
                     showMessage(e.toString());
                   }
@@ -146,7 +141,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
               SizedBox(height: 25.h),
 
-              // SIGNUP SECTION
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
 
